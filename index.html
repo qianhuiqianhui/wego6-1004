@@ -433,7 +433,7 @@ function makeClub(){
 <script>'use strict'
 // Canvas drawing primitives on the game's original 1280 × 720 grid.
 const canvas = document.querySelector('canvas')
-const ctx = canvas.getContext('2d',{alpha:false})
+let ctx = canvas.getContext('2d',{alpha:false})
 const pointer = {x:-1,y:-1}
 const {sin,cos,sqrt,pow,PI,abs:absf,abs:absi,ceil:ceili,floor:floorf,round:roundi,round:roundf,trunc:int,min:minf}=Math
 const str=String, TAU=PI*2
@@ -1291,8 +1291,32 @@ function oven(x,t) {
     box(x+dx+1,142,2,2,GOLD)
   }
 }
-function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
-  at(0,0,3.2)
+// Rasterize the stationary pixel art once, keeping the original parallax offsets.
+const scenery=[]
+function tile(id,version,x,y,w,h,paint){
+  if(x+w<0||x>400)return
+  let image=scenery[id]
+  if(!image){
+    image=scenery[id]=document.createElement('canvas')
+    image.width=Math.ceil(w*3.2)
+    image.height=Math.ceil(h*3.2)
+  }
+  const px=Math.round(x*3.2),py=Math.round(y*3.2)
+  if(image.version!==version){
+    const main=ctx
+    const layer=image.getContext('2d')
+    if(!layer){paint();return}
+    ctx=layer
+    ctx.clearRect(0,0,image.width,image.height)
+    ctx.setTransform(1,0,0,1,-px,-py)
+    paint()
+    ctx.setTransform(1,0,0,1,0,0)
+    ctx=main
+    image.version=version
+  }
+  ctx.drawImage(image,px,py)
+}
+function sky(){
   for (let i=0; i<54; i++) {
     box(0,i*3,400,3,Color("121331").lerp("595da3",pow(i/54.0,1.6)))
   }
@@ -1309,6 +1333,10 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
   halo(329,53,34,"ffdf98")
   draw_circle(Vector2(329,53),13,Color("fff1bc"))
   draw_circle(Vector2(334,49),12,Color("292852"))
+}
+function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
+  at(0,0,3.2)
+  tile(0,0,0,0,400,162,sky)
   for (const n of range(22)) {
     let x = int(fposmod(n*21-travel*0.018,462))-30
     let y = 76+int(10*sin(n*0.9))+n*7%13
@@ -1320,8 +1348,12 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
   }
   for (let n=0; n<8; n++) {
     let x = int(fposmod(n*80-travel*0.072,640))-80
-    house(x+9,151,n,(menu) ? 30 : t)
-    pine(x+4,151,53+n*11%18)
+    const lights=menu?30:t
+    const stage=Number(lights>n*1.7)+Number(lights>3+n*2)+Number(lights>5+n*3)
+    tile(1+n,stage,x-22,75,100,78,()=>{
+      house(x+9,151,n,lights)
+      pine(x+4,151,53+n*11%18)
+    })
   }
   box(0,149,400,20,"91b6df")
   for (let i=0; i<34; i++) {
@@ -1334,8 +1366,11 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
   }
   for (let n=0; n<4; n++) {
     let x = int(fposmod(104+n*160-travel*0.14,640))-64
-    lamp(x)
-    if (n != 1 || !menu) pine(x-31,159,44)
+    const tree=n!=1||!menu
+    tile(9+n,tree,x-50,66,80,94,()=>{
+      lamp(x)
+      if(tree)pine(x-31,159,44)
+    })
   }
   box(0,158,400,67,"7292cb")
   box(0,158,400,6,SNOW)
@@ -1355,18 +1390,20 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
     if (i%3==0) box(x+8,y+10,4,2,"46558d")
   }
   // Festoon cables and small lamps.
-  for (const side of [0,1]) {
-    for (const n of range(0,138,2)) {
-      let x = (side==0) ? n : 398-n
-      let y = int(15+11*sin(n*0.04)-n*0.10)
-      box(x,y,2,2,"120f2a")
-      if (n%14==6) bulb(x,y,int(n/2)+side)
+  tile(13,0,0,-5,400,45,()=>{
+    for (const side of [0,1]) {
+      for (const n of range(0,138,2)) {
+        let x = (side==0) ? n : 398-n
+        let y = int(15+11*sin(n*0.04)-n*0.10)
+        box(x,y,2,2,"120f2a")
+        if (n%14==6) bulb(x,y,int(n/2)+side)
+      }
     }
-  }
+  })
   if (["festival","meteors","gold"].includes(scene)) {
-    for (let j=0; j<18; j++) {
-      bulb(6+j*23,74+int(5*sin(j*0.7)),j)
-    }
+    tile(14,0,0,62,400,30,()=>{
+      for (let j=0; j<18; j++) bulb(6+j*23,74+int(5*sin(j*0.7)),j)
+    })
   }
   if (scene == "meteors") {
     for (let j=0; j<2; j++) {
@@ -1812,10 +1849,10 @@ function _draw() {
   else if (g.state == g.PAUSED) {
     box(0,0,1280,720,"090a23a8")
     panel(420,177,440,373,NAVY,14)
-    label("已暂停",640,245,40,CREAM)
-    button(g.RESUME,"继续")
+    label(g.audioBlocked?"音乐已中断":"已暂停",640,245,40,CREAM)
+    button(g.RESUME,g.audioBlocked?"点按恢复音乐":"继续")
     button(g.RESTART,"重新开始",false)
-    label(r.held_grade != "" && g.held_by == "" ? "按住空格或继续按钮，完成长条" : "空格继续    ·    R 重开",640,515,18,TEXT)
+    label(r.held_grade != "" && g.held_by == "" ? "按住空格或继续按钮，完成长条" : g.audioBlocked?"仍无声请用系统浏览器打开":"空格继续    ·    R 重开",640,515,18,TEXT)
   }
 }
 // Musical timestamps in seconds. The visual jump never gates a hit.
@@ -1932,7 +1969,7 @@ function makeRun(chart,lines,play){
   enter()
   return r
 }
-// The countdown and song share the audio clock, including on pause and resume.
+// On phones only the count-in uses wall time. Judgement always uses the song clock.
 const g={
   TITLE:0,COUNT:1,PLAY:2,PAUSED:3,END:4,state:0,idle:0,duration:189,
   START_BUTTON:rect(484,561,312,64),PAUSE_BUTTON:rect(1174,28,74,72),
@@ -1944,8 +1981,9 @@ const g={
 const statusBox=document.getElementById('status')
 const buffers={},voices=new Set()
 let chart,lines,ac,origin,previous,lastFrame=0,ready=false
-let club
-function play(id,rate,db,when=ac.currentTime){
+let club,song,lastClock,lastProgress,playAttempt=0
+function play(id,rate,db,when=ac?.currentTime){
+  if(!ac||!buffers[id==='menu'?'music':id])return
   const voice=ac.createBufferSource(), gain=ac.createGain()
   voice.buffer=buffers[id==='menu'?'music':id]
   voice.loop=id==='menu'
@@ -1959,12 +1997,37 @@ function play(id,rate,db,when=ac.currentTime){
 }
 let menuVoice,backgroundEnabled=true
 function updateMenuState(){
-  g.menuPlaying=!!menuVoice && ac.state==='running'
+  g.menuPlaying=song?song.loop&&!song.paused:!!menuVoice && ac.state==='running'
 }
-function unlockMenu(){
-  if((g.state===g.TITLE||g.state===g.END) && ac.state==='suspended')ac.resume().catch(updateMenuState)
+function unlockAudio(){
+  if(document.hidden||g.state===g.PAUSED)return
+  if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(updateMenuState)
+  if(ready&&song&&backgroundEnabled&&song.paused&&(g.state===g.TITLE||g.state===g.END))menuMusic()
+}
+function playSong(){
+  const attempt=++playAttempt
+  song.play()?.catch(()=>{
+    if(attempt!==playAttempt)return
+    if(g.state===g.PLAY)pause(true)
+    updateMenuState()
+  })
+}
+function resetClock(clock=song?song.currentTime:ac.currentTime){
+  lastClock=clock
+  lastProgress=performance.now()
 }
 function menuMusic(on=backgroundEnabled){
+  if(song){
+    ++playAttempt
+    song.loop=on
+    if(on){
+      song.volume=10**(chart.rules.menu_db/20)
+      if(song.ended)song.currentTime=0
+      playSong()
+    }else song.pause()
+    updateMenuState()
+    return
+  }
   if(on && !menuVoice)menuVoice=play('menu',1,chart.rules.menu_db)
   if(!on && menuVoice){
     menuVoice.stop()
@@ -1977,44 +2040,77 @@ function start(){
   club.stop()
   g.rankText=''
   menuMusic(false)
-  ac.resume()
+  if(ac)ac.resume().catch(updateMenuState)
   for(const v of voices)v.stop()
   voices.clear()
   g.run=makeRun(chart,lines,play)
   club.begin(g.run)
   g.held_by=g.photo_message=''
   g.state=g.COUNT
+  g.audioBlocked=false
   g.countdown=3
-  origin=ac.currentTime+3
   const rules=chart.rules
+  if(song){
+    song.currentTime=0
+    song.volume=10**(rules.music_db/20)
+    origin=performance.now()/1000+3
+    play('bell',1,rules.bell_db)
+    return
+  }
+  resetClock()
+  origin=ac.currentTime+3
   for(const [i,rate] of [1,1.2599,1.4983].entries())play('bell',rate,rules.bell_db,origin-3+i)
   play('chime',1,rules.bell_db,origin)
   play('music',1,rules.music_db,origin)
 }
 function sync(){
   if(g.state!==g.COUNT && g.state!==g.PLAY)return
-  const stamp=ac.getOutputTimestamp?.()
-  const elapsed=stamp?(performance.now()-stamp.performanceTime)/1000:Infinity
-  const audible=stamp?.contextTime>0 && elapsed>=0 && elapsed<.1
-    ? Math.min(ac.currentTime,stamp.contextTime+elapsed)
-    : ac.currentTime-(ac.outputLatency||0)
-  const t=audible-origin
+  if(song&&g.state===g.COUNT){
+    const left=origin-performance.now()/1000
+    const beat=Math.ceil(left)
+    if(left>0){
+      if(beat<Math.ceil(g.countdown))play('bell',beat===2?1.2599:1.4983,chart.rules.bell_db)
+      g.countdown=left
+      return
+    }
+    g.state=g.PLAY
+    resetClock()
+    play('chime',1,chart.rules.bell_db)
+    playSong()
+    return
+  }
+  const clock=song?song.currentTime:ac.currentTime
+  if(clock!==lastClock)resetClock(clock)
+  else if(!song?.ended&&performance.now()-lastProgress>1800){pause(true);return}
+  let t=clock
+  if(!song){
+    const stamp=ac.getOutputTimestamp?.()
+    const elapsed=stamp?(performance.now()-stamp.performanceTime)/1000:Infinity
+    const audible=stamp?.contextTime>0 && elapsed>=0 && elapsed<.1
+      ? Math.min(clock,stamp.contextTime+elapsed)
+      : clock-(ac.outputLatency||0)
+    t=audible-origin
+  }else if(song.ended)t=g.duration
   if(t<0){g.countdown=Math.min(3,-t);return}
   g.state=g.PLAY
   g.run.advance(Math.min(t,g.duration))
   if(t>=g.duration){
     g.state=g.END
     g.idle=0
+    if(song)song.currentTime=0
     menuMusic()
     club.finish(g.run.score)
   }
 }
-function pause(){
-  sync()
+function pause(blocked=false){
+  if(!blocked)sync()
   if(g.state===g.COUNT||g.state===g.PLAY){
     previous=g.state
     g.state=g.PAUSED
-    ac.suspend()
+    g.audioBlocked=blocked
+    ++playAttempt
+    song?.pause()
+    if(ac)ac.suspend().catch(()=>{})
   }
 }
 function resume(source=''){
@@ -2022,8 +2118,14 @@ function resume(source=''){
     if(!source)return
     g.held_by=source
   }
-  ac.resume()
   g.state=previous
+  g.audioBlocked=false
+  unlockAudio()
+  resetClock()
+  if(song){
+    if(previous===g.COUNT)origin=performance.now()/1000+g.countdown
+    else playSong()
+  }
 }
 function photo(){
   g.taking_photo=true
@@ -2073,10 +2175,21 @@ canvas.onpointermove=e=>Object.assign(pointer,point(e))
 canvas.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return
   e.preventDefault()
-  canvas.setPointerCapture(e.pointerId)
+  if(canvas.hasPointerCapture?.(e.pointerId)===false)canvas.setPointerCapture(e.pointerId)
+  if(e.pointerType==='touch'&&g.state===g.PAUSED&&!g.run.held_grade&&g.RESUME.has_point(point(e))){
+    resumePointer=e.pointerId
+    return
+  }
   action('p'+e.pointerId,point(e))
 }
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>release('p'+e.pointerId)
+let resumePointer=null
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(e.pointerId===resumePointer){
+    resumePointer=null
+    if(e.type==='pointerup'&&g.state===g.PAUSED)resume()
+  }
+  release('p'+e.pointerId)
+}
 canvas.oncontextmenu=e=>e.preventDefault()
 window.onkeydown=e=>{
   if(!ready||club.visible()||e.ctrlKey||e.altKey||e.metaKey)return
@@ -2089,12 +2202,13 @@ window.onkeydown=e=>{
   else pause()
 }
 window.onkeyup=e=>{if(e.code==='Space')release('key')}
-function leave(){pause();g.held_by=''}
+function leave(){pause();g.held_by='';resumePointer=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
+window.addEventListener('pagehide',leave)
 window.addEventListener('blur',leave)
 function frame(ms){
   const active=g.state===g.COUNT||g.state===g.PLAY
-  if(active||ms-lastFrame>32){
+  if(ms-lastFrame>=(active?15:32)||!lastFrame){
     if(!active&&g.state!==g.PAUSED)g.idle+=Math.min(.1,(ms-lastFrame)/1000)
     lastFrame=ms
     sync()
@@ -2105,24 +2219,40 @@ function frame(ms){
 async function loadGame(){
   club=makeClub()
   club.account()
-  ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})
-  window.addEventListener('pointerdown',unlockMenu)
-  window.addEventListener('pointerup',unlockMenu)
-  window.addEventListener('keydown',unlockMenu)
+  const Context=window.AudioContext||window.webkitAudioContext
+  try{ac=new Context({latencyHint:'interactive'})}catch{ac=null}
+  const mobile=window.navigator.maxTouchPoints>0||/Android|iPhone|iPad|iPod/i.test(window.navigator.userAgent)
+  if(mobile||!ac){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    song=new Audio()
+    song.preload='auto'
+    song.onplaying=song.onpause=updateMenuState
+    song.onloadedmetadata=()=>{if(Number.isFinite(song.duration)&&song.duration>0)g.duration=song.duration}
+  }
+  for(const event of ['pointerup','touchend','click','keydown'])window.addEventListener(event,unlockAudio)
   await Promise.all(['remix.json','lyrics.json','1004.mp3','bell.wav','chime.wav','pop.wav'].map(async file=>{
-    const bytes=Uint8Array.from(atob(packed[file]),c=>c.charCodeAt(0))
+    const raw=atob(packed[file])
+    const bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+    delete packed[file]
     const resp=new Response(bytes)
     if(!resp.ok)throw Error(file)
     if(file==='remix.json')chart=await resp.json()
     else if(file==='lyrics.json')lines=await resp.json()
-    else buffers[file==='1004.mp3'?'music':file.split('.')[0]]=await ac.decodeAudioData(await resp.arrayBuffer())
+    else if(file==='1004.mp3'&&song){
+      song.src=URL.createObjectURL(new Blob([await resp.arrayBuffer()],{type:'audio/mpeg'}))
+      song.load()
+    }else if(ac){
+      try{buffers[file==='1004.mp3'?'music':file.split('.')[0]]=await ac.decodeAudioData(await resp.arrayBuffer())}
+      catch(err){if(file==='1004.mp3')throw err}
+    }
   }))
-  g.duration=buffers.music.duration
+  if(!song)g.duration=buffers.music.duration
   g.run=makeRun(chart,lines,play)
   // Queue the loop immediately. A blocked browser can resume it on the first gesture.
-  ac.onstatechange=updateMenuState
+  if(ac)ac.onstatechange=updateMenuState
   menuMusic()
-  unlockMenu()
+  unlockAudio()
   _draw()
   statusBox.hidden=true
   ready=true

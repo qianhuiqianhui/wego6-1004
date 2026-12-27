@@ -104,15 +104,25 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
 #club .shine{background:var(--shine);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
 #scores em.shine{flex:0 1 auto;margin-right:auto}
 #scores .shine:after{-webkit-text-fill-color:var(--medal)}
-#sets,#specialInks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#club #sets button,#club #specialInks button{border:2px solid transparent;min-width:0;border-radius:8px;padding:6px 1px;font-size:12px;background:#303768}
-#club #sets .portrait{width:min(100%,52px);height:auto;margin:0 auto 4px;background:none}
-#club #sets small{font-size:11px;color:#ffdb89}
-#club #sets button[aria-pressed=true],#club #specialInks button[aria-pressed=true]{border-color:#ffdf83;background:#594467}
+#frames,#sets,#specialInks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#club #frames button,#club #sets button,#club #specialInks button{border:2px solid transparent;min-width:0;border-radius:8px;padding:6px 1px;font-size:12px;background:#303768}
+#club #frames .portrait,#club #sets .portrait{width:min(100%,52px);height:auto;margin:0 auto 4px;background:none}
+#club #frames small,#club #sets small{font-size:11px;color:#ffdb89}
+#club #frames button[aria-pressed=true],#club #sets button[aria-pressed=true],#club #specialInks button[aria-pressed=true]{border-color:#ffdf83;background:#594467}
 #club #specialInks button{margin:6px 0 10px;padding:7px 5px}
 #specialInks i{display:block;height:13px;border-radius:4px}
 #club #shuffle{font-size:13px;background:#454477;border-radius:6px;padding:5px}
-#club #rewardHint{min-height:38px;line-height:1.45}
+#club #rewardHint{line-height:1.45}
+#club #bare{display:block;margin:7px 0;width:100%;padding:5px;font-size:13px;border-radius:5px;background:#303768}
+#club #bare[aria-pressed=true]{color:#ffdf83}
+#club #bare[aria-pressed=true]:before{content:'✓ '}
+#club .card .portrait.framed{border:0;flex-shrink:0}
+#club #styles button{font-size:14px;padding-inline:1px}
+#club #styleLabel{overflow-wrap:anywhere;text-wrap:balance}
+#club #restoreStyle{font-size:12px;margin-left:4px;padding:2px 7px;border-radius:4px;background:#39477c}
+#club #restoreStyle:disabled{opacity:.45}
+#club #dresser .card>div{min-width:0;flex:1}
+#club #dresser .card small{letter-spacing:0}
 #club #saveStyle{font-size:14px}
 @media(max-height:700px) and (max-width:559px){
   #club #dresser{gap:7px;padding:11px}
@@ -143,7 +153,9 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
   #club #album{padding:10px;gap:9px}
   .songStamps{padding:8px}
   .stamps div{font-size:12px}
-  #club #dresser{gap:9px;padding:12px}
+  #club #dresser{gap:6px;padding:10px}
+  #club #styleLabel,#club #rewardHint{font-size:12px}
+  #club #saveStyle{padding-inline:1px}
   #club .card{gap:9px;padding:9px}
   #club .card .portrait{width:52px;height:52px}
   #club #palette button{padding:1px}
@@ -163,7 +175,8 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
   #club #dresser .card strong{margin:0;font-size:17px}
   #club #dresser .card div{font-size:12px}
   #club #dresser #saveStyle{padding-inline:2px;font-size:13px}
-  #club #sets button{font-size:11px}
+  #club #sets button,#club #frames button{font-size:11px;padding:3px 0}
+  #club #rewardHint{font-size:12px}
   #dresser .facePicker{grid-column:2;grid-row:1 / span 5}
   #club #dresser .card{padding:7px;gap:8px}
   #club #dresser .card img{width:48px;height:48px}
@@ -240,7 +253,7 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
       <p>With Hearts，天快亮了！点「一起听歌」，和五只小狼去天台看日出吧。</p>
       <p><strong>新唱片</strong>小鸡来应援啦！《破晓》首轮副歌多了两处长按，记得按到蓝条末尾。</p>
       <p><strong>双章榜单</strong>点歌名切换榜单。原账号和《1004》成绩都保留了。</p>
-      <p><strong>星光收藏</strong>登录后完奏并命中至少一键，得 1 张应援券。去应援名片任选一套头像和渐变色，共 5 套。</p>
+      <p><strong>星光收藏</strong>登录后完奏并命中至少一键，得 1 张应援券。每套含头像、渐变框和昵称色。旧收藏已补齐，所有头像都能戴框。</p>
       <p><strong>成就册</strong>完奏、全连、全 Perfect，各有一枚徽章等你点亮！</p>
     </div>
     <button class="primary" id="closeNews">知道了</button>
@@ -270,8 +283,8 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
   </section>
   <section id="dresser" class="pane" hidden>
     <h2 id="dressTitle">我的应援名片</h2>
-    <nav id="styles" aria-label="应援名片款式"><button id="standard">经典款</button><button id="limited">星光收藏</button></nav>
-    <div class="card"><img id="facePreview" class="portrait" alt=""><div><small>排行榜预览</small><strong id="nickPreview"></strong><div id="styleLabel" aria-live="polite"></div></div></div>
+    <nav id="styles" aria-label="应援名片款式"><button id="standard">基础款</button><button id="framesTab">渐变框</button><button id="limited">星光收藏</button></nav>
+    <div class="card"><img id="facePreview" class="portrait" alt=""><div><small>排行榜预览 <button id="restoreStyle">还原</button></small><strong id="nickPreview"></strong><div id="styleLabel" aria-live="polite"></div></div></div>
     <div id="basicColors"><h3>昵称颜色</h3><div id="palette" role="group" aria-label="昵称颜色"></div></div>
     <div id="basicFaces" class="facePicker">
       <div class="faceTitle"><h3>选择头像</h3><button id="chick" aria-label="应援小鸡">应援小鸡</button></div>
@@ -279,6 +292,8 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
     </div>
     <div id="collection" class="facePicker" hidden>
       <div class="faceTitle"><h3 id="ticketCount"></h3><button id="shuffle">✦ 随机试搭</button></div>
+      <div id="frames" role="group" aria-label="试戴渐变头像框"></div>
+      <button id="bare" hidden>不戴框</button>
       <div id="sets" role="group" aria-label="星光头像"></div>
       <div id="specialInks" role="group" aria-label="星光渐变色"></div>
       <small id="rewardHint" aria-live="polite"></small>
@@ -410,6 +425,7 @@ const owns=(p,i)=>i<0||!!(p.collection & (1<<i))
 const collected=p=>[0,1,2,3,4].filter(i=>owns(p,i)).length
 function styleOf(p){
   return {avatar:Number.isInteger(p.avatar)&&p.avatar>=0&&p.avatar<=20?p.avatar:0,
+    rim:Number.isInteger(p.rim)&&p.rim>=1&&p.rim<=5?p.rim:0,
     ink:Number.isInteger(p.ink)&&inks[p.ink]?p.ink:0}
 }
 function localPlayers(){return JSON.parse(localStorage.getItem(playersKey)||'[]')}
@@ -446,14 +462,15 @@ async function offline(action,data){
     if(!p||p.id!==data.id)throw Error('当前账号已变化，请重新登录')
     if(action==='visibility')p.listed=data.listed
     if(action==='style'){
-      const {avatar,ink}=styleOf(data)
+      const {avatar,ink,rim}=styleOf(data)
       if(data.claim){
-        if(!p.tickets||avatar<16||avatar-16!==ink-8||owns(p,avatar-16))throw Error('请重新打开名片，检查应援券和已解锁款式')
-        p.collection|=1<<(avatar-16)
+        const i=data.pack===undefined?avatar-16:data.pack-1
+        if(!p.tickets||i<0||![rim-1,avatar-16,ink-8].includes(i)||owns(p,i))throw Error('请重新打开名片，检查应援券和已解锁款式')
+        p.collection|=1<<i
         p.tickets--
       }
-      if(!owns(p,avatar-16)||!owns(p,ink-8))throw Error('请先解锁这套收藏')
-      Object.assign(p,{avatar,ink})
+      if(!owns(p,rim-1)||!owns(p,avatar-16)||!owns(p,ink-8))throw Error('请先解锁这套收藏')
+      Object.assign(p,{avatar,ink,rim})
     }
     if(action==='finish'){
       const old=p.scores[chapter], marks=data.marks||''
@@ -484,45 +501,64 @@ function makeClub(portrait,wolfMembers){
   const fmtScore=n=>n.toLocaleString('en-US')
   const newsKey='wego6.news.dawn-v10'
   let draft,watched,firstNews=false
-  const faces=[$('chick')],colors=[]
+  const faces=[$('chick')],colors=[],frames=[$('bare')]
   function paint(face,nick,p){
-    const {avatar,ink}=styleOf(p)
-    face.src=portrait(avatar).src
+    const {avatar,ink,rim}=styleOf(p)
+    face.src=portrait(avatar,rim).src
+    face.classList.toggle('framed',rim>0)
     nick.style.color='#'+inks[ink]
     nick.classList.toggle('shine',ink>=8)
     if(ink>=8)nick.style.setProperty('--shine',gradient(ink))
     nick.textContent=p.name
   }
-  function locked(){
-    return !owns(player,draft.avatar-16)
+  const offsets={avatar:16,ink:8,rim:1}
+  function pending(){
+    for(const key in offsets){
+      const i=draft[key]-offsets[key]
+      if(!owns(player,i))return i+1
+    }
+    return 0
   }
   function choose(key,id){
-    if(locked())draft=styleOf(player)
-    const i=id-(key==='ink'?8:16)
-    if(owns(player,i))draft[key]=id
-    else draft={avatar:i+16,ink:i+8}
+    const i=id-offsets[key]
+    // Preview at most one unowned set. Keep all other free/owned selections.
+    if(!owns(player,i)&&pending()!==i+1){
+      const saved=styleOf(player)
+      for(const k in offsets)if(!owns(player,draft[k]-offsets[k]))draft[k]=saved[k]
+    }
+    draft[key]=id
     preview()
   }
-  function gallery(special){
-    $('standard').setAttribute('aria-pressed',!special)
-    $('limited').setAttribute('aria-pressed',special)
-    $('basicColors').hidden=$('basicFaces').hidden=special
-    $('collection').hidden=!special
-    if(!special&&locked()){draft=styleOf(player);preview()}
+  function gallery(tab){
+    for(const id of ['standard','framesTab','limited'])$(id).setAttribute('aria-pressed',id===tab)
+    $('basicColors').hidden=$('basicFaces').hidden=tab!=='standard'
+    $('collection').hidden=tab==='standard'
+    $('frames').hidden=$('bare').hidden=tab!=='framesTab'
+    $('sets').hidden=$('specialInks').hidden=tab!=='limited'
+    preview()
   }
   function preview(){
     paint($('facePreview'),$('nickPreview'),{name:player.name,...draft})
     faces.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===draft.avatar))
     colors.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===draft.ink))
-    $('styleLabel').textContent=faces[draft.avatar].title+' · '+inkNames[draft.ink]
+    frames.forEach((btn,i)=>{
+      btn.setAttribute('aria-pressed',i===draft.rim)
+      if(!i)return
+      if(!$('frames').hidden)btn.querySelector('img').src=portrait(draft.avatar,i).src
+      const state=owns(player,i-1)?'已解锁':'1 张券'
+      btn.querySelector('small').textContent=faces[i+15].querySelector('small').textContent=state
+    })
+    const frame=draft.rim?inkNames[draft.rim+7]+'框':'无框'
+    $('styleLabel').textContent=faces[draft.avatar].title+' · '+frame+' · '+inkNames[draft.ink]
     $('styleError').textContent=''
-    for(let i=0;i<5;i++)faces[i+16].querySelector('small').textContent=owns(player,i)?'已解锁':'1 张券'
     $('ticketCount').textContent='应援券 × '+player.tickets+'　已集 '+collected(player)+'/5'
-    $('rewardHint').textContent=collected(player)===5?'五套已集齐！可以跨成员搭配头像和昵称色。':
-      locked()&&player.tickets?'预览中。解锁后头像和渐变色都能单独使用。随机试搭不消耗券。':
-      '完整玩一首并命中至少一键，得 1 张券。每张券任选一套，随机试搭免费。'
-    $('saveStyle').textContent=locked()?(player.tickets?'用 1 张券解锁并保存':'还需 1 张应援券'):'保存名片'
-    $('saveStyle').disabled=locked()&&!player.tickets
+    const pack=pending(),saved=styleOf(player)
+    $('restoreStyle').disabled=Object.keys(saved).every(key=>saved[key]===draft[key])
+    $('rewardHint').textContent=pack?'试搭免费。兑换后同时解锁同款头像、框和昵称色。':
+      !$('frames').hidden?'所有头像都能戴框。先选框再换头像，也能保留搭配。':
+      '完整玩一首并命中至少一键得 1 张券。头像、框和昵称色可分别搭配。'
+    $('saveStyle').textContent=pack?(player.tickets?'1 券兑换 · '+inkNames[pack+7]:'还需 1 张应援券'):'保存名片'
+    $('saveStyle').disabled=!!pack&&!player.tickets
   }
   function buildChoices(){
     const names=['车时雨','郑羽然','朱泰刚','ZERO','KUTA']
@@ -545,7 +581,16 @@ function makeClub(portrait,wolfMembers){
         $('faces').append(btn)
       }
     }
-    for(const name of names){
+    frames[0].onclick=()=>choose('rim',0)
+    for(const [i,name] of names.entries()){
+      const frame=document.createElement('button'),img=document.createElement('img')
+      img.alt=''
+      img.className='portrait'
+      frame.title=name+' · '+inkNames[i+8]+'框'
+      frame.append(img,inkNames[i+8],document.createElement('small'))
+      frame.onclick=()=>choose('rim',i+1)
+      frames.push(frame)
+      $('frames').append(frame)
       const btn=document.createElement('button')
       btn.title=name+' · 星光'
       btn.setAttribute('aria-label',btn.title)
@@ -707,12 +752,12 @@ function makeClub(portrait,wolfMembers){
     $('sign').hidden=$('mode').hidden=!!p
     $('profile').hidden=!p
     $('welcome').textContent=p?'个人主页':'你好，With Hearts'
-    g.portrait=p?portrait(styleOf(p).avatar).tile:null
+    g.portrait=p?portrait(styleOf(p).avatar,styleOf(p).rim).tile:null
     g.nickColor=p?inks[styleOf(p).ink]:null
     if(p){
       paint($('myFace'),$('playerName'),p)
       $('customize').textContent=p.tickets?'应援名片 · '+p.tickets+' 张券':'编辑应援名片'
-      $('limited').textContent='星光收藏 '+collected(p)+'/5'
+      $('limited').textContent='星光 '+collected(p)+'/5'
       const {winter=0,dawn=0}=p.album||{}
       $('openAlbum').textContent='成就册  '+(winter+dawn)+' / 6'
       for(const [id,count] of [['winterStamps',winter],['dawnStamps',dawn]]){
@@ -742,7 +787,7 @@ function makeClub(portrait,wolfMembers){
     }finally{
       busy=false
       for(const el of dialog.querySelectorAll('input,button'))el.disabled=false
-      if(!$('dresser').hidden)$('saveStyle').disabled=locked()&&!player.tickets
+      if(!$('dresser').hidden)$('saveStyle').disabled=!!pending()&&!player.tickets
     }
   }
   function openNews(){
@@ -793,29 +838,31 @@ function makeClub(portrait,wolfMembers){
   }
   $('openAlbum').onclick=()=>{show(false,false,true);$('closeAlbum').focus({preventScroll:true})}
   $('closeAlbum').onclick=back
-  $('standard').onclick=()=>gallery(false)
-  $('limited').onclick=()=>gallery(true)
+  for(const id of ['standard','framesTab','limited'])$(id).onclick=()=>gallery(id)
   $('shuffle').onclick=()=>{
     const pool=[0,1,2,3,4].filter(i=>!owns(player,i))
-    const options=(pool.length?pool:[0,1,2,3,4]).filter(i=>16+i!==draft.avatar)
+    const key=$('frames').hidden?'avatar':'rim'
+    const options=(pool.length?pool:[0,1,2,3,4]).filter(i=>i+offsets[key]!==draft[key])
     const i=options.length?options[Math.floor(Math.random()*options.length)]:pool[0]
-    draft={avatar:i+16,ink:i+8}
-    preview()
+    choose(key,i+offsets[key])
   }
   $('customize').onclick=()=>{
     if(!colors.length)buildChoices()
     draft=styleOf(player)
     $('styleError').textContent=''
-    preview()
     show(false,true)
-    const special=draft.ink>=8||draft.avatar>=16
-    gallery(special)
-    $(special?'limited':'standard').focus({preventScroll:true})
+    const tab=draft.rim?'framesTab':draft.ink>=8||draft.avatar>=16?'limited':'standard'
+    gallery(tab)
+    $(tab).focus({preventScroll:true})
+  }
+  $('restoreStyle').onclick=()=>{
+    draft=styleOf(player)
+    preview()
   }
   $('discardStyle').onclick=back
   $('saveStyle').onclick=()=>perform(async()=>{
-    const claim=locked()
-    identity(await request('style',{id:player.id,...draft,claim}))
+    const pack=pending(),claim=!!pack
+    identity(await request('style',{id:player.id,...draft,pack,claim}))
     show(false)
     $('feedback').textContent=(claim?'已解锁并保存名片':'名片已保存')+(player.listed?'':' · 仅自己可见')
     if(g.state===g.END){stop();watch()}
@@ -2062,13 +2109,37 @@ function team(t, results) {
   }
 }
 const portraits=[]
-function portrait(id){
-  if(portraits[id])return portraits[id]
+function portrait(id,rim=0){
+  const key=id+21*rim
+  if(portraits[key])return portraits[key]
+  const base=rim?portrait(id).tile:null
   const tile=document.createElement('canvas'),main=ctx
   tile.width=tile.height=40
   ctx=tile.getContext('2d')
   try{
-    if(id>=16){
+    if(rim){
+      // Keep the frame inside the tile, leaving the outer league medal visible.
+      const i=rim-1
+      const glow=ctx.createLinearGradient(1,0,38,40)
+      glow.addColorStop(0,'#'+inks[8+i])
+      glow.addColorStop(.4,['#aa64ff','#fa466c','#ff783d','#7580cd','#11badf'][i])
+      glow.addColorStop(.7,'#'+fades[i])
+      glow.addColorStop(1,'#'+inks[8+i])
+      ctx.fillStyle=glow
+      at(0,0)
+      ctx.fillRect(4,0,32,40)
+      ctx.fillRect(0,4,40,32)
+      ctx.fillRect(2,2,36,36)
+      panel(3,3,34,34,['372456','55243e','5b3030','272746','1c3656'][i],5)
+      ctx.imageSmoothingEnabled=false
+      ctx.drawImage(base,4,4,32,32)
+      ctx.fillStyle='#fffbe7'
+      for(const [x,y] of [[5,5],[35,34]]){
+        ctx.fillRect(x-3,y,7,1)
+        ctx.fillRect(x,y-3,1,7)
+        ctx.fillRect(x-1,y-1,3,3)
+      }
+    }else if(id>=16){
       const i=id-16,tint=['cf97ff','ff8899','ffae55','ffdf84','89f6ff'][i]
       panel(0,0,40,40,tint,6)
       panel(2,2,36,36,['513a88','8c3559','964736','3b3757','255b91'][i],5)
@@ -2087,7 +2158,7 @@ function portrait(id){
       head((id-1)%5,false,id>5?'joy':'smile',false,id>5)
     }
   }finally{ctx=main;at(0,0)}
-  return portraits[id]={tile,src:tile.toDataURL()}
+  return portraits[key]={tile,src:tile.toDataURL()}
 }
 function accountButton(){
   const {x,y}=g.ACCOUNT.position

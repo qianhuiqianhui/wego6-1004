@@ -263,6 +263,23 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
 #tune:not([hidden]){display:grid;gap:14px;align-items:center}
 @media(min-width:610px){#tune{grid-template-columns:1fr 1fr}}
 @media(max-height:420px){#sharePanel:not([hidden]){display:inline}#extras{padding:6px;font-size:14px}#extras button,#saveCard{padding:6px 10px}#extras p{margin:2px 0;font-size:13px}#extras h2{font-size:18px}}
+#club #forgot,#club #getCode{color:#84f4df;font-size:14px}
+#club #forgot{padding:3px 6px}
+#club #recovery{text-align:center}
+#recovery form,#recovery .recoveryFields{display:grid;gap:11px;text-align:left}
+#club #recoveryHint{text-align:left;border-radius:7px;background:#252e58;padding:12px;color:#e4edff;line-height:1.6}
+#club #issuedCode{font:700 16px/1.6 monospace;text-align:center;letter-spacing:1px;color:#ffdc8d;background:#0f122c;padding:14px 8px;white-space:pre;user-select:all;-webkit-user-select:all;border:1px dashed #879cd6;border-radius:8px}
+#club #recoveryError{color:#ffb5ae}
+#club #recoveryError:empty{display:none}
+#club #copyCode{color:#8bf6e4}
+#club #recovery small{overflow-wrap:anywhere}
+#club #recovery button{width:100%}
+@media(min-width:610px) and (max-height:520px){
+  #club #recovery{grid-template-columns:1fr 1fr;align-items:center;column-gap:18px}
+  #recovery h2,#recoveryHint,#recoveryBack,#recoveryError{grid-column:1}
+  #recovery form,#codeReceipt{grid-column:2;grid-row:1/span 4}
+  #club #profile{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -273,7 +290,7 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
   <section id="news" class="pane" hidden>
     <div id="bulletin">
       <strong>更新公告　✦　With Hearts</strong>
-      <h2 id="newsTitle">你的专属舞台</h2>
+      <h2 id="newsTitle">记得保存账号找回码</h2>
       <svg viewBox="0 0 360 58" preserveAspectRatio="xMidYMax slice" aria-hidden="true" shape-rendering="crispEdges">
         <path fill="#fff1b6" d="M161 52V26H165V18H171V14H188V18H195V26H199V52Z"/>
         <path fill="#fff6d7" d="M53 4h3v4h4v3h-4v4h-3v-4h-4V8h4zM278 13h3v4h4v3h-4v4h-3v-4h-4v-3h4zM98 13h3v3h-3zM244 5h3v3h-3zM320 4h3v3h-3z"/>
@@ -284,10 +301,10 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
       </svg>
     </div>
     <div id="updates">
-      <p>With Hearts，今天的舞台也为你亮灯！</p>
-      <p><strong>节奏校准</strong>连上耳机后，在首页点「节奏校准」，跟着铃声轻点，调整到舒服的节奏。</p>
-      <p><strong>成绩与称号</strong>登录后查看两首歌的完奏次数、最高准确率和最长连击，挑一个已解锁的称号戴上吧。</p>
-      <p><strong>成绩分享卡</strong>结算时把头像、称号、成绩和五人合照一起保存。原来的纪念合照也还在。</p>
+      <p>With Hearts，登录后点「保存找回码」，把它单独存好，别发给任何人。</p>
+      <p><strong>忘记密码？</strong>还在登录的玩家请先保存找回码，再退出。登录页点「忘记昵称或密码？」即可重设，成绩和收藏都会保留。</p>
+      <p><strong>没有找回码？</strong>先检查常用设备是否还在登录，或查看浏览器密码管理器。仅凭昵称无法重置密码。</p>
+      <p><strong>用完请换新</strong>找回码只能使用一次。用新密码登录后，记得再保存一份新码。</p>
     </div>
     <button class="primary" id="closeNews">知道了</button>
   </section>
@@ -302,17 +319,38 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
       <input id="secret" type="password" autocomplete="current-password" minlength="8" maxlength="64" aria-label="游戏密码" placeholder="游戏专用密码 · 8–64 位" required>
       <label id="consent" hidden><input id="listed" type="checkbox"> 在排行榜公开我的名片和各章最高分</label>
       <button class="primary" id="join">登录</button>
+      <button type="button" id="forgot">忘记昵称或密码？</button>
     </form>
     <div id="profile" hidden>
       <div class="card"><img class="portrait" id="myFace" alt=""><div><small id="worn">WITH HEARTS</small><strong id="playerName"></strong><div id="personal"></div></div></div>
       <div class="tools"><button class="secondary" id="customize">编辑应援名片</button><button class="secondary" id="openAlbum">成就册</button></div>
       <label><input id="showBest" type="checkbox"> 在排行榜公开我的名片和各章最高分</label>
       <button class="primary" id="continue">开始游戏</button>
-      <button id="logout">退出登录</button>
+      <div class="strip"><button id="getCode">保存找回码</button><button id="logout">退出登录</button></div>
     </div>
     <small id="feedback" role="alert"></small>
     <small id="notice"></small>
     <div class="strip"><button id="guest">匿名游玩</button><button id="openRanks">查看排行榜 →</button></div>
+  </section>
+  <section id="recovery" class="pane" hidden>
+    <h2 id="recoveryTitle">找回账号</h2>
+    <small id="recoveryHint"></small>
+    <form id="recoveryForm" autocomplete="off">
+      <div id="resetFields" class="recoveryFields">
+        <label>一次性找回码<input id="recoveryCode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="粘贴 32 位找回码"></label>
+        <label>新游戏密码<input id="newSecret" type="password" autocomplete="new-password" maxlength="64" placeholder="8–64 位，勿复用其他密码"></label>
+        <label>确认新密码<input id="confirmSecret" type="password" autocomplete="new-password" maxlength="64" placeholder="再次输入新密码"></label>
+      </div>
+      <label id="currentField" hidden>当前密码<input id="currentSecret" type="password" autocomplete="current-password" maxlength="64" placeholder="换码前请验证当前密码"></label>
+      <button class="primary" id="recoverySubmit">重置密码</button>
+    </form>
+    <div id="codeReceipt" hidden>
+      <div id="issuedCode"></div>
+      <button id="copyCode">复制找回码</button>
+      <small id="copyStatus" role="status"></small>
+    </div>
+    <small id="recoveryError" role="alert"></small>
+    <button id="recoveryBack" class="secondary">返回登录</button>
   </section>
   <section id="dresser" class="pane" hidden>
     <h2 id="dressTitle">我的应援名片</h2>
@@ -518,9 +556,27 @@ function offlineAlbum(p){
   }
   return album
 }
+async function codeDigest(code){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+}
 async function offline(action,data){
   if(action==='logout'){localStorage.removeItem(sessionKey);return null}
   let players=localPlayers(),p=players.find(x=>x.id===localStorage.getItem(sessionKey))
+  if(action==='reset'){
+    const digest=await codeDigest(data.code)
+    const owner=players.find(x=>x.recovery===digest)
+    if(!owner)throw Error('找回码无效或已使用')
+    const hash=await verifier(data.password,owner.id)
+    players=localPlayers()
+    p=players.find(x=>x.id===owner.id&&x.recovery===digest)
+    if(!p)throw Error('找回码无效或已使用')
+    p.hash=hash
+    delete p.recovery
+    localStorage.setItem(playersKey,JSON.stringify(players))
+    if(localStorage.getItem(sessionKey)===p.id)localStorage.removeItem(sessionKey)
+    return {name:p.name}
+  }
   if(action==='register'||action==='login'){
     const handle=data.name.toLowerCase()
     if(action==='register'){
@@ -537,6 +593,17 @@ async function offline(action,data){
     localStorage.setItem(sessionKey,p.id)
   }else if(action!=='session'){
     if(!p||p.id!==data.id)throw Error('当前账号已变化，请重新登录')
+    if(action==='issue'){
+      if(p.recovery&&(!data.password||p.hash!==await verifier(data.password,p.id)))throw Error('换码需要正确的当前密码')
+      const code=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+      const digest=await codeDigest(code)
+      players=localPlayers()
+      const owner=players.find(x=>x.id===p.id&&x.hash===p.hash&&x.recovery===p.recovery)
+      if(!owner||localStorage.getItem(sessionKey)!==p.id)throw Error('账号已变化，请重新登录')
+      owner.recovery=digest
+      localStorage.setItem(playersKey,JSON.stringify(players))
+      return {code}
+    }
     if(action==='visibility')p.listed=data.listed
     if(action==='title'){
       const album=offlineAlbum(p)
@@ -569,7 +636,7 @@ async function offline(action,data){
   if(!p)return null
   const album=offlineAlbum(p)
   const stats=Object.fromEntries(songIds.map(id=>[id,p.scores[id]?.stats]))
-  return {id:p.id,name:p.name,title:p.title||0,stats,listed:p.listed,...styleOf(p),best:p.scores[chapter]?.score??null,album,tickets:p.tickets||0,collection:p.collection||0}
+  return {id:p.id,name:p.name,hasRecovery:!!p.recovery,title:p.title||0,stats,listed:p.listed,...styleOf(p),best:p.scores[chapter]?.score??null,album,tickets:p.tickets||0,collection:p.collection||0}
 }
 
 function makeClub(portrait,wolfMembers){
@@ -578,7 +645,7 @@ function makeClub(portrait,wolfMembers){
   const cloud=dialog.dataset.publishable?snowCloud(url,dialog.dataset.publishable):null
   let player=null,stream=null,register=false,busy=false,fromAccount=false,rows=[],connected=false
   const fmtScore=n=>n.toLocaleString('en-US')
-  const newsKey='wego6.news.encore'
+  const newsKey='wego6.news.recovery'
   let draft,watched,firstNews=false
   const faces=[$('chick')],colors=[],frames=[$('bare')]
   function paint(face,nick,p){
@@ -777,6 +844,7 @@ function makeClub(portrait,wolfMembers){
     }else if(connected)render(rows)
   }
   function show(ranking,editing=false,awards=false){
+    $('recovery').hidden=true
     $('news').hidden=true
     $('openNews').hidden=ranking||editing||awards
     $('brand').hidden=!$('openNews').hidden
@@ -828,6 +896,7 @@ function makeClub(portrait,wolfMembers){
     $('login').setAttribute('aria-pressed',String(!register))
     $('register').setAttribute('aria-pressed',String(register))
     $('secret').autocomplete=register?'new-password':'current-password'
+    $('forgot').hidden=register
     $('consent').hidden=!register
     $('join').textContent=register?'注册并登录':'登录'
     $('feedback').textContent=''
@@ -843,6 +912,7 @@ function makeClub(portrait,wolfMembers){
     g.portrait=p?portrait(styleOf(p).avatar,styleOf(p).rim).tile:null
     g.nickColor=p?inks[styleOf(p).ink]:null
     if(p){
+      $('getCode').textContent=p.hasRecovery?'管理找回码':'保存找回码'
       paint($('myFace'),$('playerName'),p)
       $('customize').textContent=p.tickets?'应援名片 · '+p.tickets+' 张券':'编辑应援名片'
       $('limited').textContent='星光 '+collected(p)+'/5'
@@ -875,7 +945,7 @@ function makeClub(portrait,wolfMembers){
     $('personal').textContent=chapterTitle()+(p?.best!=null?'  ·  最高分 '+fmtScore(p.best):'  ·  还没有成绩')
     $('showBest').checked=!!p?.listed
     $('guest').textContent=p?'退出并匿名游玩':'匿名游玩'
-    $('notice').textContent=cloud?(p?'云端账号 · 其他设备用相同昵称和密码登录。':'云端账号可跨设备登录。旧本机账号需重新注册，旧成绩不会上传。请用游戏专用密码，暂无找回功能。'):
+    $('notice').textContent=cloud?(p?'云端账号 · 换设备也可登录，请妥善保存找回码。':'云端账号可跨设备登录。请用游戏专用密码，登录后记得保存找回码。'):
       url?'同一分享电脑可登录。仅限可信 Wi-Fi，请用独立的试玩密码。':'账号仅保存在这个浏览器。请用游戏专用密码，清除数据会丢失记录。'
     $('secret').value=''
     $('listed').checked=false
@@ -887,7 +957,7 @@ function makeClub(portrait,wolfMembers){
     $('feedback').textContent=''
     for(const el of dialog.querySelectorAll('input,button,select'))el.disabled=true
     try{await task()}catch(err){
-      $(!$('album').hidden?'titleStatus':$('dresser').hidden?'feedback':'styleError').textContent=err.name==='Error'?err.message:'暂时无法连接或保存，请稍后重试'
+      $(!$('recovery').hidden?'recoveryError':!$('album').hidden?'titleStatus':$('dresser').hidden?'feedback':'styleError').textContent=err.name==='Error'?err.message:'暂时无法连接或保存，请稍后重试'
       $('showBest').checked=!!player?.listed
     }finally{
       busy=false
@@ -919,7 +989,71 @@ function makeClub(portrait,wolfMembers){
     stop()
     dialog.close()
   }
+  function clearRecovery(){
+    $('recoveryForm').reset()
+    $('issuedCode').textContent=$('copyStatus').textContent=$('recoveryError').textContent=''
+  }
+  function openRecovery(){
+    clearRecovery()
+    $('secret').value=''
+    $('account').hidden=$('openNews').hidden=true
+    $('brand').hidden=$('recovery').hidden=false
+    dialog.setAttribute('aria-labelledby','recoveryTitle')
+    dialog.scrollTop=0
+    $('recoveryForm').hidden=false
+    $('codeReceipt').hidden=true
+    $('resetFields').hidden=!!player
+    $('currentField').hidden=!player?.hasRecovery
+    $('recoveryTitle').textContent=player?'账号找回码':'找回昵称和密码'
+    $('recoverySubmit').textContent=!player?'重置密码':player.hasRecovery?'换新码并作废旧码':'生成一次性找回码'
+    $('recoveryBack').textContent=player?'返回个人主页':'返回登录'
+    const scope=cloud?'云端账号':url?'这台分享电脑的账号':'本浏览器的离线账号'
+    $('recoveryHint').textContent=player
+      ?scope+' · '+player.name+'。'+(player.hasRecovery?'已设置找回码。换码后旧码立即失效，需要验证当前密码。':'忘记昵称或密码时，可用找回码重设。只显示一次，请存入密码管理器，不要分享。')
+      :scope+'。无需昵称。'+(url?'重置会退出所有设备。':'请在原浏览器操作。')+'成绩和收藏保留。没有找回码？请在仍登录的设备点「保存找回码」，或查看浏览器保存的密码。'
+  }
+  $('forgot').onclick=$('getCode').onclick=openRecovery
+  $('recoveryBack').onclick=back
+  $('copyCode').onclick=async()=>{
+    const code=$('issuedCode').textContent.replace(/\s/g,'')
+    try{
+      await window.navigator.clipboard.writeText(code)
+      $('copyStatus').textContent='已复制，请保存到安全的地方'
+    }catch{$('copyStatus').textContent='请长按或选中上方找回码，手动复制'}
+  }
+  $('recoveryForm').onsubmit=e=>{
+    e.preventDefault()
+    perform(async()=>{
+      $('recoveryError').textContent=''
+      if(player){
+        const {code}=await request('issue',{id:player.id,password:$('currentSecret').value})
+        player.hasRecovery=true
+        $('getCode').textContent='管理找回码'
+        $('currentSecret').value=''
+        $('issuedCode').textContent=code.toUpperCase().match(/.{4}/g).join(' ').replace(/^(.{19}) /,'$1\n')
+        $('recoveryForm').hidden=true
+        $('codeReceipt').hidden=false
+        $('recoveryBack').textContent='我已保存'
+        $('recoveryHint').textContent='这是「'+player.name+'」的一次性找回码，离开后不再显示，请勿分享。要重置密码，请先存好此码，再退出登录，点「忘记昵称或密码？」。'
+        return
+      }
+      const code=$('recoveryCode').value.replace(/[\s-]/g,'').toLowerCase(),password=$('newSecret').value
+      if(!/^[a-f0-9]{32}$/.test(code))throw Error('请填写完整的 32 位找回码')
+      if(password.length<8||password.length>64)throw Error('新密码请使用 8–64 位')
+      if(password!==$('confirmSecret').value)throw Error('两次输入的密码不一致')
+      const {name}=await request('reset',{code,password})
+      back()
+      $('nick').value=name
+      $('secret').value=''
+      $('feedback').textContent='密码已重置，昵称是「'+name+'」。请用新密码登录，再保存新的找回码。'
+    })
+  }
   function back(){
+    if(!$('recovery').hidden){
+      clearRecovery()
+      show(false)
+      return
+    }
     if(!$('news').hidden){
       if(firstNews){
         try{localStorage.setItem(newsKey,'1')}catch{}
@@ -990,7 +1124,13 @@ function makeClub(portrait,wolfMembers){
     perform(async()=>{
       if(!name||name.length>12||/[\p{C}\p{Zl}\p{Zp}]/u.test(name))throw Error('请输入 1–12 个可见字符')
       if(password.length<8||password.length>64)throw Error('请使用 8–64 位的游戏专用密码')
-      home(await request(register?'register':'login',{name,password,listed:$('listed').checked}))
+      const p=await request(register?'register':'login',{name,password,listed:$('listed').checked})
+      if(register){
+        if(g.state===g.END)goHome()
+        stop()
+        identity(p)
+        openRecovery()
+      }else home(p)
     })
   }
   $('continue').onclick=()=>dialog.close()
@@ -1012,6 +1152,7 @@ function makeClub(portrait,wolfMembers){
   $('back').onclick=back
   dialog.oncancel=e=>{e.preventDefault();if(!busy)back()}
   dialog.onclose=()=>{
+    clearRecovery()
     if(g.state!==g.END)stop()
     else if(watched!==chapter)watch()
     $('secret').value=''

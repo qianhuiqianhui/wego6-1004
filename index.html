@@ -171,13 +171,80 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
   #club #palette button{padding:1px}
   #club #faces{gap:4px}
 }
+#club #openNews{font-size:13px;color:#ffdf92;padding:3px 9px;border:1px solid #8c83ab;border-radius:5px;background:#242951}
+#club #news{gap:12px}
+#bulletin{background:linear-gradient(#252558 3%,#6655a4 43%,#f38992 78%,#ffcd80);position:relative;border-radius:7px;overflow:hidden;min-height:134px;text-align:center;padding:12px 4px 56px}
+#bulletin strong{font:800 12px/1.5 system-ui;letter-spacing:2px;color:#ffdf91}
+#club #newsTitle{font-size:clamp(17px,5.5vw,23px);margin-top:3px;text-shadow:0 3px #382452}
+#bulletin i{font-style:normal;white-space:nowrap}
+#bulletin svg{position:absolute;bottom:0;left:0;width:100%;height:58px}
+#updates{display:grid;gap:11px}
+#updates p{font-size:14px;font-weight:500;line-height:1.55;color:#dfebff;margin:0}
+#updates strong{color:#ffda85;padding-right:8px;white-space:nowrap}
+#club #boards button{font-size:14px;white-space:nowrap;padding:9px 0}
+#club #boards [aria-pressed=true]{box-shadow:inset 0 -3px #ffda79}
+#club #boards #winterBoard[aria-pressed=true]{box-shadow:inset 0 -3px #8aeaff}
+#club #ranking{gap:10px}
+#club #ranking #scores{max-height:min(46dvh,416px)}
+@media(max-width:365px){
+  #club #news,#club #ranking{padding:12px}
+  #club #boards button{font-size:12px}
+  #club #rankState{font-size:12px}
+  #club #news{gap:9px}
+  #bulletin{min-height:112px;padding:7px 2px 49px}
+  #bulletin svg{height:48px}
+  #updates{gap:8px}
+  #updates p{font-size:13px}
+  #club #ranking #scores{max-height:calc(92dvh - 278px)}
+}
+@media(min-width:560px) and (max-height:480px){
+  #club #news{grid-template-columns:2fr 3fr;gap:10px 16px;align-items:center;padding:12px 16px}
+  #club #newsTitle{font-size:18px}
+  #bulletin i{display:block}
+  #club #newsTitle i{font-size:0}
+  #club #newsTitle i:after{content:'破晓';font-size:18px}
+  #bulletin{min-height:148px;padding:16px 8px 58px}
+  #bulletin strong{letter-spacing:1px}
+  #updates{grid-column:2;grid-row:1 / span 2;gap:6px}
+  #updates p{font-size:13px;line-height:1.4}
+  #club #ranking{grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+  #club #rankTitle{grid-column:2;grid-row:1;font-size:15px}
+  #club #boards{grid-column:1;grid-row:1}
+  #club #boards button{padding:6px 0}
+  #club #ranking #scores{grid-column:1 / -1;max-height:calc(92dvh - 188px)}
+  #club #rankLine{grid-column:1;grid-row:4}
+  #club #back{grid-column:2;grid-row:4}
+  #club #rankState{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
 <canvas width="1280" height="720" aria-label="一起听歌。按空格进入选章，左右选唱片，再按空格开始，蓝条按住，粉星逐颗点，P 暂停，R 重开。" tabindex="0"></canvas>
 <div id="status" role="status"><b>WE GO<span>-6</span></b><p>正在准备唱片和音乐…</p><button hidden onclick="location.reload()">重新载入</button></div>
 <dialog id="club" aria-labelledby="welcome" data-scores="https://ffipzwkxmswjafcvazcw.supabase.co" data-publishable="sb_publishable_7CMeF92XkZT7_pZC98s5ZQ_C5Nzi7Nf">
-  <header><span>♥ with hearts</span><div>WE GO-6</div></header>
+  <header><span>♥ with hearts</span><button id="openNews">更新公告</button><div id="brand" hidden>WE GO-6</div></header>
+  <section id="news" class="pane" hidden>
+    <div id="bulletin">
+      <strong>更新公告　✦　第二章</strong>
+      <h2 id="newsTitle">First and Last <i>· 破晓</i></h2>
+      <svg viewBox="0 0 360 58" preserveAspectRatio="xMidYMax slice" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#fff1b6" d="M161 52V26H165V18H171V14H188V18H195V26H199V52Z"/>
+        <path fill="#fff6d7" d="M53 4h3v4h4v3h-4v4h-3v-4h-4V8h4zM278 13h3v4h4v3h-4v4h-3v-4h-4v-3h4zM98 13h3v3h-3zM244 5h3v3h-3zM320 4h3v3h-3z"/>
+        <path fill="#81598d" d="M0 46V28H40V35H74V19H90V34H117V25H130V40H147V33H166V39H203V27H218V36H252V30H268V40H287V25H308V40H360V58H0Z"/>
+        <path fill="#393769" d="M0 58V18H16V32H32V25H52V44H79V38H106V47H133V42H152V48H205V44H232V38H256V45H295V33H310V14H331V28H348V22H360V58Z"/>
+        <path fill="#ffdc88" d="M5 25h4v4H5zM40 33h4v4h-4zM87 43h4v4h-4zM240 42h4v4h-4zM316 19h4v4h-4zM323 26h4v4h-4zM336 36h4v4h-4z"/>
+        <path stroke="#191938" stroke-width="3" d="M0 54H360M0 42H360M20 42V58M60 42V58M100 42V58M140 42V58M180 42V58M220 42V58M260 42V58M300 42V58M340 42V58"/>
+      </svg>
+    </div>
+    <div id="updates">
+      <p>With Hearts，天快亮了！点「一起听歌」，和五只小狼去天台看日出吧。</p>
+      <p><strong>新唱片</strong>小鸡来应援啦！《破晓》首轮副歌多了两处长按，记得按到蓝条末尾。</p>
+      <p><strong>双章榜单</strong>点歌名切换榜单。原账号和《1004》成绩都保留了。</p>
+      <p><strong>星光收藏</strong>登录后完奏并命中至少一键，得 1 张应援券。去应援名片任选一套头像和渐变色，共 5 套。</p>
+      <p><strong>成就册</strong>完奏、全连、全 Perfect，各有一枚徽章等你点亮！</p>
+    </div>
+    <button class="primary" id="closeNews">知道了</button>
+  </section>
   <section id="account" class="pane">
     <h2 id="welcome">你好，With Hearts</h2>
     <nav id="mode" aria-label="账号操作">
@@ -231,9 +298,13 @@ button{border:3px solid #ffe8bc;background:#a63352;color:white;font:inherit;padd
     <button class="secondary" id="closeAlbum">返回个人主页</button>
   </section>
   <section id="ranking" class="pane" hidden>
-    <h2 id="rankTitle">冬日雪街 · 排行榜</h2>
+    <h2 id="rankTitle">排行榜</h2>
+    <nav id="boards" aria-label="选择歌曲排行榜">
+      <button id="winterBoard" aria-controls="scores">1004 · 冬日雪街</button>
+      <button id="dawnBoard" aria-controls="scores">First and Last · 破晓</button>
+    </nav>
     <small id="rankState" role="status">连接中…</small>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><div id="rankMe"></div><button id="findMe" hidden>定位我</button></div>
+    <div id="rankLine" style="display:flex;align-items:center;justify-content:space-between;gap:6px"><div id="rankMe"></div><button id="findMe" hidden>定位我</button></div>
     <ol id="scores" aria-label="全部公开成绩"></ol>
     <button class="secondary" id="back">返回</button>
   </section>
@@ -266,14 +337,14 @@ function snowCloud(url,key){
     if(result.token)localStorage.setItem(storageKey,result.token)
     return op==='start'?result.ticket:result.player
   }
-  function watch(render,failed){
+  function watch(render,failed,song){
     let socket,heartbeat,retry,closed=false,loading=false,again=false
     async function refresh(){
       if(closed)return
       if(loading){again=true;return}
       loading=true
       try{
-        const rows=await rpc('board',{})
+        const rows=await rpc('board',{chapter:song})
         if(!Array.isArray(rows))throw Error()
         if(!closed)render(rows)
       }catch{
@@ -342,9 +413,9 @@ function styleOf(p){
     ink:Number.isInteger(p.ink)&&inks[p.ink]?p.ink:0}
 }
 function localPlayers(){return JSON.parse(localStorage.getItem(playersKey)||'[]')}
-function localBoard(){
-  return localPlayers().filter(p=>p.listed&&p.scores[chapter]).map(p=>({
-    name:p.name,...styleOf(p),score:p.scores[chapter].score,reached:p.scores[chapter].reached
+function localBoard(song=chapter){
+  return localPlayers().filter(p=>p.listed&&p.scores[song]).map(p=>({
+    name:p.name,...styleOf(p),score:p.scores[song].score,reached:p.scores[song].reached
   })).sort((a,b)=>b.score-a.score||a.reached-b.reached)
 }
 async function verifier(password,salt){
@@ -411,7 +482,8 @@ function makeClub(portrait,wolfMembers){
   const cloud=dialog.dataset.publishable?snowCloud(url,dialog.dataset.publishable):null
   let player=null,stream=null,register=false,busy=false,fromAccount=false,rows=[],connected=false
   const fmtScore=n=>n.toLocaleString('en-US')
-  let draft
+  const newsKey='wego6.news.dawn-v10'
+  let draft,watched,firstNews=false
   const faces=[$('chick')],colors=[]
   function paint(face,nick,p){
     const {avatar,ink}=styleOf(p)
@@ -518,11 +590,11 @@ function makeClub(portrait,wolfMembers){
     return i<0?'本章尚无成绩':'第 '+(i+1)+' 名'
   }
   function updateRank(){
-    if(g.state===g.END&&player&&g.run.saved)g.rankText=rank()
+    if(g.state===g.END&&watched===chapter&&player&&g.run.saved)g.rankText=rank()
     $('rankMe').textContent=player?player.name+'  ·  '+rank():'匿名游玩 · 不上传分数'
     $('rankMe').style.color=player?'#'+inks[styleOf(player).ink]:''
     $('findMe').hidden=!player?.listed||!connected||!rows.some(row=>row.name===player.name)
-    $('rankState').textContent=(cloud?'云端实时榜':url?'同场实时榜':'本机榜')+'  /  '+rows.length+' 位 with hearts  ·  每人保留本章最高分'
+    $('rankState').textContent=(cloud?'云端实时榜':url?'同场实时榜':'本机榜')+'  /  '+rows.length+' 位 With Hearts  ·  个人最高分'
   }
   function render(data){
     rows=data
@@ -548,10 +620,15 @@ function makeClub(portrait,wolfMembers){
     }
     list.scrollTop=y
   }
-  function stop(){stream?.close();stream=null;connected=false}
-  function watch(){
+  function stop(){stream?.close();stream=null;connected=false;watched=null}
+  function watch(song=chapter){
+    if(watched!==song){
+      stop()
+      watched=song
+      rows=[]
+    }
     if(!url){
-      try{render(localBoard())}catch{$('rankState').textContent='浏览器不支持保存本机记录'}
+      try{render(localBoard(song))}catch{$('rankState').textContent='浏览器不支持保存本机记录'}
     }else if(!stream){
       $('rankState').textContent='连接中…'
       const failed=()=>{
@@ -559,15 +636,18 @@ function makeClub(portrait,wolfMembers){
         updateRank()
         $('rankState').textContent='连接中断，正在重连…'
       }
-      if(cloud)stream=cloud.watch(render,failed)
+      if(cloud)stream=cloud.watch(render,failed,song)
       else{
-        stream=new EventSource(chapter==='dawn-v10'?url+'/dawn':url)
-        stream.onmessage=e=>render(JSON.parse(e.data))
-        stream.onerror=failed
+        const source=stream=new EventSource(song==='dawn-v10'?url+'/dawn':url)
+        source.onmessage=e=>{if(stream===source)render(JSON.parse(e.data))}
+        source.onerror=()=>{if(stream===source)failed()}
       }
     }else if(connected)render(rows)
   }
   function show(ranking,editing=false,awards=false){
+    $('news').hidden=true
+    $('openNews').hidden=ranking||editing||awards
+    $('brand').hidden=!$('openNews').hidden
     $('album').hidden=!awards
     $('dresser').hidden=!editing
     $('account').hidden=ranking||editing||awards
@@ -593,16 +673,24 @@ function makeClub(portrait,wolfMembers){
     }
   }
   function board(){
-    $('rankTitle').textContent=chapterTitle()+' · 排行榜'
     fromAccount=dialog.open
     show(true)
+    showBoard(chapter)
+    $('back').focus({preventScroll:true})
+  }
+  function showBoard(song){
+    const dawn=song==='dawn-v10'
+    $('winterBoard').setAttribute('aria-pressed',!dawn)
+    $('dawnBoard').setAttribute('aria-pressed',dawn)
+    list.setAttribute('aria-label',(dawn?'破晓':'冬日雪街')+'公开成绩')
     list.scrollTop=0
     $('rankMe').textContent=''
     $('findMe').hidden=true
     list.replaceChildren()
-    watch()
-    $('back').focus()
+    watch(song)
   }
+  $('winterBoard').onclick=()=>showBoard('winter-1004-v11')
+  $('dawnBoard').onclick=()=>showBoard('dawn-v10')
   function mode(signUp){
     register=signUp
     $('login').setAttribute('aria-pressed',String(!register))
@@ -657,8 +745,21 @@ function makeClub(portrait,wolfMembers){
       if(!$('dresser').hidden)$('saveStyle').disabled=locked()&&!player.tickets
     }
   }
-  function account(){
+  function openNews(){
+    $('account').hidden=$('openNews').hidden=true
+    $('news').hidden=$('brand').hidden=false
+    dialog.setAttribute('aria-labelledby','newsTitle')
+    $('closeNews').focus({preventScroll:true})
+    dialog.scrollTop=0
+  }
+  $('openNews').onclick=openNews
+  $('closeNews').onclick=back
+  function account(initial=false){
     show(false)
+    if(initial){
+      try{firstNews=!localStorage.getItem(newsKey)}catch{firstNews=true}
+      if(firstNews)return openNews()
+    }
     identity(player)
     perform(async()=>identity(await request('session')))
   }
@@ -669,9 +770,25 @@ function makeClub(portrait,wolfMembers){
     dialog.close()
   }
   function back(){
+    if(!$('news').hidden){
+      if(firstNews){
+        try{localStorage.setItem(newsKey,'1')}catch{}
+        firstNews=false
+        account()
+      }else{
+        show(false)
+        $('openNews').focus()
+      }
+      return
+    }
     if(!$('album').hidden){show(false);$('openAlbum').focus();return}
     if(!$('dresser').hidden){show(false);$('customize').focus();return}
-    if(!$('ranking').hidden&&fromAccount){show(false);if(g.state!==g.END)stop()}
+    if(!$('ranking').hidden&&fromAccount){
+      show(false)
+      if(g.state===g.END)watch()
+      else stop()
+      $('openRanks').focus()
+    }
     else dialog.close()
   }
   $('openAlbum').onclick=()=>{show(false,false,true);$('closeAlbum').focus({preventScroll:true})}
@@ -732,9 +849,13 @@ function makeClub(portrait,wolfMembers){
   $('findMe').onclick=()=>list.querySelector('.mine')?.scrollIntoView({block:'center'})
   $('back').onclick=back
   dialog.oncancel=e=>{e.preventDefault();if(!busy)back()}
-  dialog.onclose=()=>{if(g.state!==g.END)stop();$('secret').value=''}
+  dialog.onclose=()=>{
+    if(g.state!==g.END)stop()
+    else if(watched!==chapter)watch()
+    $('secret').value=''
+  }
   if(!url)window.addEventListener('storage',e=>{
-    if(e.key===playersKey&&(!$('ranking').hidden||g.state===g.END))watch()
+    if(e.key===playersKey&&(!$('ranking').hidden||g.state===g.END))watch(watched||chapter)
   })
   function begin(run){
     if(cloud&&player)run.ticket=request('start',{id:player.id}).catch(()=>null)
@@ -3133,7 +3254,7 @@ function frame(ms){
 async function loadGame(){
   club=makeClub(portrait,wolfMembers)
   club.select(latest)
-  club.account()
+  club.account(true)
   const Context=window.AudioContext||window.webkitAudioContext
   try{ac=new Context({latencyHint:'interactive'})}catch{ac=null}
   const mobile=window.navigator.maxTouchPoints>0||/Android|iPhone|iPad|iPod/i.test(window.navigator.userAgent)

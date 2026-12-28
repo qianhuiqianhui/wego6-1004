@@ -1645,6 +1645,14 @@ function sleeve(i, x, y, swing) {
   box(hand-2,y+7-bend,4,2,glove)
 }
 function kid(i, x, floor_y, size_px, tick, moving = false, jumping = false, duck = false, face_left = false, mood = "smile") {
+  const blink=fmod(tick+i*0.63,3.7)>3.56
+  const pose=duck?'duck':jumping?'jump':moving?int(tick*12)%8:int(tick*2+i)%2
+  const key=[winterWear(),size_px,moving,face_left,pose,blink,mood].join('/')
+  layer('kid'+i,key,x-80,roundf(floor_y)-192,160,204,()=>{
+    drawKid(i,x,floor_y,size_px,tick,moving,jumping,duck,face_left,mood,blink)
+  })
+}
+function drawKid(i,x,floor_y,size_px,tick,moving,jumping,duck,face_left,mood,blink){
   let frame = int(tick*12)%8
   let stride = moving ? [5,3,0,-4,-6,-4,-1,3][frame] : 3
   let bob = moving ? [1,0,1,2][frame%4] : (int(tick*2+i)%2)
@@ -1686,7 +1694,7 @@ function kid(i, x, floor_y, size_px, tick, moving = false, jumping = false, duck
     sleeve(i,-8,2,1)
     sleeve(i,8,2,-1)
   }
-  head(i, fmod(tick+i*0.63,3.7)>3.56, mood, moving)
+  head(i,blink,mood,moving)
   at(0,0)
 }
 const FOODS = [
@@ -1777,14 +1785,16 @@ function food(i, x, y, pixel) {
   sprite(FOODS[i],COLORS)
 }
 function sprite(rows,colors) {
-  for (let row=0; row<rows.length; row++) {
-    for (let col=0; col<rows[row].length; col++) {
-      let key = rows[row][col]
-      if (key != " ") {
-        box(col,row,1,1,colors[key])
+  layer(rows,sx,ox,oy,80,88,()=>{
+    for (let row=0; row<rows.length; row++) {
+      for (let col=0; col<rows[row].length; col++) {
+        let key = rows[row][col]
+        if (key != " ") {
+          box(col,row,1,1,colors[key])
+        }
       }
     }
-  }
+  })
   at(0,0)
 }
 // Companions and the With Hearts chick at the oven.
@@ -2133,27 +2143,34 @@ function oven(x,t) {
   }
 }
 // Rasterize the stationary pixel art once, keeping the original parallax offsets.
-const scenery=[]
+const scenery=new Map()
 function tile(id,version,x,y,w,h,paint){
   if(x+w<0||x>400)return
-  let image=scenery[id]
+  layer(id,version,Math.round(x*3.2),Math.round(y*3.2),Math.ceil(w*3.2),Math.ceil(h*3.2),paint)
+}
+// Keep only the most recent picture for each part, not one canvas per frame.
+function layer(id,version,px,py,width,height,paint){
+  let image=scenery.get(id)
   if(!image){
-    image=scenery[id]=document.createElement('canvas')
-    image.width=Math.ceil(w*3.2)
-    image.height=Math.ceil(h*3.2)
+    image=document.createElement('canvas')
+    image.width=width
+    image.height=height
+    scenery.set(id,image)
   }
-  const px=Math.round(x*3.2),py=Math.round(y*3.2)
   if(image.version!==version){
     const main=ctx
     const layer=image.getContext('2d')
     if(!layer){paint();return}
     ctx=layer
-    ctx.clearRect(0,0,image.width,image.height)
-    ctx.setTransform(1,0,0,1,-px,-py)
-    paint()
-    ctx.setTransform(1,0,0,1,0,0)
-    ctx=main
-    image.version=version
+    try{
+      ctx.clearRect(0,0,width,height)
+      ctx.setTransform(1,0,0,1,-px,-py)
+      paint()
+      image.version=version
+    }finally{
+      ctx.setTransform(1,0,0,1,0,0)
+      ctx=main
+    }
   }
   ctx.drawImage(image,px,py)
 }
@@ -2178,15 +2195,17 @@ function sky(){
 function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
   at(0,0,3.2)
   tile(0,0,0,0,400,162,sky)
-  for (const n of range(22)) {
-    let x = int(fposmod(n*21-travel*0.018,462))-30
-    let y = 76+int(10*sin(n*0.9))+n*7%13
-    box(x,y,22,70,"303663")
-    box(x+4,y-5,10,7,"303663")
-    for (let j=0; j<4; j++) {
-      box(x+4+j*4,y+6+j%2*6,2,3,((j+n)%3) ? "84799c" : "e5a370")
+  tile('skyline',ceili(travel*.018),0,55,400,105,()=>{
+    for (const n of range(22)) {
+      let x = int(fposmod(n*21-travel*0.018,462))-30
+      let y = 76+int(10*sin(n*0.9))+n*7%13
+      box(x,y,22,70,"303663")
+      box(x+4,y-5,10,7,"303663")
+      for (let j=0; j<4; j++) {
+        box(x+4+j*4,y+6+j%2*6,2,3,((j+n)%3) ? "84799c" : "e5a370")
+      }
     }
-  }
+  })
   for (let n=0; n<8; n++) {
     let x = int(fposmod(n*80-travel*0.072,640))-80
     const lights=menu?30:t
@@ -2197,14 +2216,16 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
     })
   }
   box(0,149,400,20,"91b6df")
-  for (let i=0; i<34; i++) {
-    let x = int(fposmod(14*i-travel*0.14,476))-22
-    box(x,145,15,4,"493451")
-    box(x,144,15,2,"d0e7ff")
-    box(x,152,15,3,"493451")
-    box(x,142,4,16,"342749")
-    box(x-1,141,6,3,"d0e7ff")
-  }
+  tile('fence',0,-ceili(travel*.14)%14,141,416,17,()=>{
+    for (let i=0; i<34; i++) {
+      let x = 14*i-22-ceili(travel*.14)%14
+      box(x,145,15,4,"493451")
+      box(x,144,15,2,"d0e7ff")
+      box(x,152,15,3,"493451")
+      box(x,142,4,16,"342749")
+      box(x-1,141,6,3,"d0e7ff")
+    }
+  })
   for (let n=0; n<4; n++) {
     let x = int(fposmod(104+n*160-travel*0.14,640))-64
     const tree=n!=1||!menu
@@ -2225,10 +2246,12 @@ function street(t, travel, scene, menu, since = 0, slow_snow = 0.0) {
   for (let i=0; i<44; i++) {
     let x = int(fposmod(i*12-travel*0.38,528))-36
     let y = 208+int(4*sin(i*0.45)+3*cos(i*0.23))
-    panel(x,y,26,26,"b3d5f6",4)
-    panel(x,y+3,26,26,"4e629f",4)
-    panel(x,y+7,26,26,"2d386c",4)
-    if (i%3==0) box(x+8,y+10,4,2,"46558d")
+    tile('bank'+(i%3===0),0,x,y,27,33,()=>{
+      panel(x,y,26,26,"b3d5f6",4)
+      panel(x,y+3,26,26,"4e629f",4)
+      panel(x,y+7,26,26,"2d386c",4)
+      if (i%3==0) box(x+8,y+10,4,2,"46558d")
+    })
   }
   // Festoon cables and small lamps.
   tile(13,0,0,-5,400,45,()=>{
@@ -2513,14 +2536,17 @@ function rooftop(r,final=false){
   const amber=clampf((t-sun.at)/(warm.at-sun.at),0,1)
   const morningLight=clampf((t-warm.at)/(meet.at-warm.at),0,1)
   const soft=t>=bridge.at&&t<morning.at?sin(PI*(t-bridge.at)/(morning.at-bridge.at)):0
-  const shade=(a,b,c)=>mix(mix(a,b,amber),c,morningLight)
+  const shade=(a,b,c)=>amber===0?a:morningLight===0?mix(a,b,amber):mix(b,c,morningLight)
   const top=shade('0c1137','483e87','72b9ed'),low=shade('645999','ff9c78','ffe9ae')
   at(0,0,3.2)
-  for(let j=0;j<51;j++)box(0,2*j,400,2,mix(top,low,Math.pow(j/50,1.43)))
+  tile('dawnSky',top+low,0,0,400,102,()=>{
+    for(let j=0;j<51;j++)box(0,2*j,400,2,mix(top,low,Math.pow(j/50,1.43)))
+  })
   if(amber<1)for(let i=0;i<59;i++)box(i*153%400,(i*47)%81,i%5?1:2,1,Color('fff8ee',(1-amber)*(.58+.3*sin(t*2+i))))
+  const cloud=shade('9b91c6','ffbba8','fff7f0')
   for(let j=0;j<9;j++){
     const x=fposmod(j*73-t*(.8+j%3*.25),460)-60,y=38+j*17%46
-    const tint=Color(shade('9b91c6','ffbba8','fff7f0'),.24+j%3*.09)
+    const tint=Color(cloud,.24+j%3*.09)
     box(x,y,53,1,tint);box(x+7,y-2,39,2,tint);box(x+20,y-4,13,2,tint)
     box(x+51,y+3,14,1,tint)
   }
@@ -2530,34 +2556,40 @@ function rooftop(r,final=false){
     const y=108-40*Math.sqrt(u)-8*morningLight
     const bright=(.1+.9*Math.min(1,u*8))*(1-soft*.52)
     for(let k=8;k>0;k--)draw_circle(Vector2(sunX,y),18+k*6,Color('ffb055',bright*.074))
-    for(let k=-20;k<=20;k++){
-      const w=roundi(sqrt(420-k*k))
-      box(sunX-w,y+k,2*w,1,mix('fffeda','ffcc6d',(k+20)/40))
-    }
+    tile('sun',0,sunX-21,y-20,42,41,()=>{
+      for(let k=-20;k<=20;k++){
+        const w=roundi(sqrt(420-k*k))
+        box(sunX-w,y+k,2*w,1,mix('fffeda','ffcc6d',(k+20)/40))
+      }
+    })
   }
   const far=shade('343062','985d77','b298a1'),near=shade('201f49','543d62','726c8b')
-  box(0,89,400,69,far)
   const lit=Color('ffd490',.88*(1-morningLight)*(1-amber*.62))
-  for(let j=0;j<46;j++){
-    const x=j*9,y=x>=270&&x<320?89:65+((j*j*13+j*7)%24)
-    box(x,y,9,48,far)
-    if(y!==89){
-      box(x+2,y-2,4,2,far)
-      if(j%3===2)box(x+4,y-6,1,5,far)
-      box(x,y,1,31,Color(low,.12))
+  tile('city',[far,low,near,lit,ceili(t*3)].join('/'),0,57,400,101,()=>{
+    box(0,89,400,69,far)
+    for(let j=0;j<46;j++){
+      const x=j*9,y=x>=270&&x<320?89:65+((j*j*13+j*7)%24)
+      box(x,y,9,48,far)
+      if(y!==89){
+        box(x+2,y-2,4,2,far)
+        if(j%3===2)box(x+4,y-6,1,5,far)
+        box(x,y,1,31,Color(low,.12))
+      }
     }
-  }
-  for(let j=0;j<24;j++){
-    const x=Math.floor(fposmod(j*18-t*3,432))-20,y=91+j*13%33
-    box(x,y,16,150-y,near);box(x+2,y-3,7,3,near)
-    for(let k=0;k<15;k++)if((j+k*3)%7<3)box(x+2+3*(k%5),y+3+4*int(k/5),1,2,lit)
-  }
+    for(let j=0;j<24;j++){
+      const x=Math.floor(fposmod(j*18-t*3,432))-20,y=91+j*13%33
+      box(x,y,16,150-y,near);box(x+2,y-3,7,3,near)
+      for(let k=0;k<15;k++)if((j+k*3)%7<3)box(x+2+3*(k%5),y+3+4*int(k/5),1,2,lit)
+    }
+  })
   for(const x of [42,365]){
-    for(let k=0;k<16;k++){
-      for(const s of [-1,1])box(x+s*int(k/2),64+k*4,1,5,near)
-      if(!(k%3))box(x-int(k/2),64+4*k,k+1,1,near)
-    }
-    box(x,49,1,24,near);box(x-4,65,9,2,near);box(x-3,59,7,1,near)
+    tile('tower'+x,near,x-8,48,17,82,()=>{
+      for(let k=0;k<16;k++){
+        for(const s of [-1,1])box(x+s*int(k/2),64+k*4,1,5,near)
+        if(!(k%3))box(x-int(k/2),64+4*k,k+1,1,near)
+      }
+      box(x,49,1,24,near);box(x-4,65,9,2,near);box(x-3,59,7,1,near)
+    })
     box(x-1,49,3,2,Color('ff806f',.72+.27*sin(3*t)))
   }
   const rail=shade('171834','392945','595470')
@@ -2587,7 +2619,7 @@ function rooftop(r,final=false){
 
 const discs=['1004  (Goguma Remix)','First and Last','Monster','Lucky Charm','Luminaria']
 const stations=['冬日雪街','破晓']
-let loadingDisc=-1,failedDisc=-1,requestedDisc=-1
+let requestedDisc=-1
 let chosen=latest,slide=latest,landed=latest,insert=0,notice=0,drag=null
 const leftKey=rect(21,137,68,62),rightKey=rect(1191,137,68,62)
 const backKey=rect(36,34,153,54),swapKey=rect(987,562,212,57),pauseSwap=rect(520,552,240,46)
@@ -2721,9 +2753,11 @@ function deck(x,y,record,t){
 }
 function title(){
   const t=g.idle
-  starlightStage(t);logo()
+  starlightStage(t)
+  layer('logo',0,220,88,824,168,logo)
   accountButton();button(g.RANK_BUTTON,'排行榜',false)
-  button(g.MENU_BUTTON,g.menuPlaying?'关闭音乐':'开启音乐',false)
+  const track=records[latest]
+  button(g.MENU_BUTTON,track.failed?'重试音乐':track.loading&&backgroundEnabled?track.loading:g.menuPlaying?'关闭音乐':'开启音乐',false)
   label('W I T H   H E A R T S    /    '+discs[latest],640,267,22,CREAM,0,true,6)
   for(const [i,x,y] of [[2,643,467],[1,282,524],[0,412,506],[3,868,506],[4,998,524]]){
     panel(x-46,y-6,92,10,'381d4966',4)
@@ -2785,7 +2819,9 @@ function library(){
   if(notice>t){
     panel(673,433,137,34,CREAM,9);label('敬请期待',741,450,21,NAVY)
   }
-  button(g.START_BUTTON,insert?'入碟中…':chosen===loadingDisc?'加载音乐…':chosen===failedDisc?'重试加载':'放入唱片',chosen<2)
+  const track=records[chosen]
+  const title=track?.failed?'重试加载':requestedDisc===chosen&&track?.loading?track.loading:'放入唱片'
+  button(g.START_BUTTON,insert?'入碟中…':title,chosen<2)
   label('左右滑动或按方向键选章    ·    空格确认',640,661,20,TEXT)
   for(let j=0;j<5;j++)draw_circle(Vector2(584+28*j,697),chosen===j?6:4,chosen===j?GOLD:'79749a')
 }
@@ -2813,11 +2849,12 @@ function useRecord(id){
   activeDisc=id
   chart=records[id].chart
   lines=records[id].lines
-  if(song){
-    song.src=records[id].audio
+  const audio=records[id].audio
+  if(song&&audio){
+    song.src=audio
     song.load()
-  }else buffers.music=records[id].audio
-  g.duration=song?(id?172.14:189):buffers.music.duration
+  }else buffers.music=audio
+  g.duration=!song&&audio?audio.duration:(id?172.14:189)
 }
 function goHome(){
   requestedDisc=-1
@@ -2828,10 +2865,48 @@ function goHome(){
     menuMusic()
   }
 }
-async function loadTrack(id){
-  const resp=await fetch(trackRoot+(id?'dawn.mp3':'1004.mp3'))
-  if(!resp.ok)throw Error('音乐加载失败')
-  records[id].audio=await ac.decodeAudioData(await resp.arrayBuffer())
+// Buffer one complete recording before counting in. Phones keep compressed
+// audio in a Blob so playback no longer depends on a steady network stream.
+function loadTrack(id){
+  const track=records[id]
+  if(track.audio||track.loading)return
+  track.failed=false
+  track.loading='加载中…'
+  const req=new XMLHttpRequest()
+  req.open('GET',trackRoot+(id?'dawn.mp3':'1004.mp3'))
+  req.responseType=song?'blob':'arraybuffer'
+  let timer
+  const resetTimeout=()=>{
+    clearTimeout(timer)
+    timer=setTimeout(()=>req.abort(),18000)
+  }
+  req.onprogress=e=>{
+    resetTimeout()
+    if(e.lengthComputable&&e.total)track.loading='加载 '+Math.floor(e.loaded*100/e.total)+'%'
+  }
+  const failed=()=>{
+    clearTimeout(timer)
+    track.loading=''
+    track.failed=true
+    if(requestedDisc===id)requestedDisc=-1
+  }
+  req.onabort=req.onerror=failed
+  req.onload=async()=>{
+    clearTimeout(timer)
+    if(req.status!==200)return failed()
+    track.loading='准备中…'
+    try{
+      track.audio=song?URL.createObjectURL(req.response):await ac.decodeAudioData(req.response)
+    }catch{return failed()}
+    track.loading=''
+    if(activeDisc===id){
+      useRecord(id)
+      if(!extras?.open&&!document.hidden)menuMusic()
+    }
+    if(requestedDisc===id&&g.state===g.SELECT&&chosen===id&&!club.visible()&&!document.hidden)selectAction()
+  }
+  resetTimeout()
+  req.send()
 }
 function selectAction(p){
   if(insert)return
@@ -2844,14 +2919,7 @@ function selectAction(p){
     if(chosen!==slide)return
     if(!records[chosen].audio){
       requestedDisc=chosen
-      if(loadingDisc===chosen)return
-      const id=chosen
-      loadingDisc=id
-      failedDisc=-1
-      loadTrack(id).then(()=>{
-        loadingDisc=-1
-        if(requestedDisc===id&&g.state===g.SELECT&&chosen===id&&!club.visible())selectAction()
-      }).catch(()=>{loadingDisc=-1;failedDisc=id})
+      loadTrack(chosen)
       return
     }
     requestedDisc=-1
@@ -2875,7 +2943,10 @@ function moveDeck(dt){
   }
   if(slide!==chosen){
     slide=slide+(chosen-slide)*(1-Math.exp(-dt*16))
-    if(Math.abs(slide-chosen)<.012)landed=slide=chosen
+    if(Math.abs(slide-chosen)<.012){
+      landed=slide=chosen
+      if(chosen<2&&!records[chosen].failed)loadTrack(chosen)
+    }
   }
 }
 
@@ -2895,11 +2966,19 @@ function expression(r) {
   return "smile"
 }
 function meter(r) {
+  const left=r.next>=0?r.chart.sections[r.section+1].food_at-r.time:0
+  const lift=left>0&&left<2.51?roundf(5*absf(sin(left*5))):0
+  const mood=expression(r)
+  const key=[activeDisc,r.section,r.lit,lift,r.score,r.combo,r.energy,mood].join('/')
+  layer('hud',key,24,14,1232,120,()=>scorePanel(r,lift,mood))
+  progress(r)
+}
+function scorePanel(r,lift,mood) {
   panel(32,28,347,100,"11152fed",10)
   panel(41,37,82,82,r.members[r.member].color,9)
   panel(44,40,76,76,COATS[r.member],8)
   at(83,107,2.3)
-  head(r.member,false,expression(r))
+  head(r.member,false,mood)
   at(0,0)
   let m = r.members[r.member]
   label((m.name+"  "+m.id).trim(),134,56,19,CREAM,-1)
@@ -2911,8 +2990,6 @@ function meter(r) {
   panel(393,28,251,100,(r.lit) ? GOLD : "11152fed",10)
   if (r.next >= 0) {
     let incoming = r.members[r.next]
-    let left = r.chart.sections[r.section+1].food_at-r.time
-    let lift = (left>0 && left<2.51)? roundf(5*absf(sin(left*5))) : 0
     panel(402,37-lift,82,82,incoming.color,9)
     panel(405,40-lift,76,76,(r.lit) ? COATS[r.next] : "474666",8)
     at(444,107-lift,2.3)
@@ -2941,6 +3018,8 @@ function meter(r) {
   label(fmt("%02d",r.combo),1084,93,32,GOLD)
   panel(1174,28,74,72,NAVY,8)
   for (let i=0; i<2; i++) box(1196+i*20,49,10,30,CREAM)
+}
+function progress(r){
   panel(50,643,1180,58,"121630eb",8)
   label(activeDisc?"First and Last  /  破晓":"1004   /   Goguma Remix",73,672,19,CREAM,-1)
   box(348,669,698,7,"414e83")
@@ -3066,7 +3145,7 @@ function lane(r) {
     label(r.chorus ? "全员合唱":r.members[r.member].id+"  主唱",640,175,29,GOLD,0,true,7)
     if (!r.chorus) badge_heart(493,175,r.members[r.member].color)
   }
-  lyrics(r)
+  layer('lyrics',activeDisc+':'+r.line,44,530,1192,106,()=>lyrics(r))
 }
 function lyrics(r) {
   if (r.line < 0) {
@@ -3382,7 +3461,7 @@ function updateMenuState(){
 function unlockAudio(){
   if(document.hidden||g.state===g.PAUSED)return
   if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(updateMenuState)
-  if(ready&&song&&!extras?.open&&backgroundEnabled&&song.paused&&(g.state===g.TITLE||g.state===g.END||g.state===g.SELECT&&!insert))menuMusic()
+  if(ready&&!extras?.open&&backgroundEnabled&&(song?song.paused:!menuVoice)&&(g.state===g.TITLE||g.state===g.END||g.state===g.SELECT&&!insert))menuMusic()
 }
 function playSong(){
   const attempt=++playAttempt
@@ -3397,6 +3476,7 @@ function resetClock(clock=song?song.currentTime:ac.currentTime){
   lastProgress=performance.now()
 }
 function menuMusic(on=backgroundEnabled){
+  if(on&&!records[activeDisc].audio)return
   if(song){
     ++playAttempt
     song.loop=on
@@ -3614,7 +3694,9 @@ function action(source,p){
     else if(g.state===g.END&&g.SHARE.has_point(p))openExtras(false)
     else if(g.state===g.END&&swapKey.has_point(p))browse()
     else if(g.MENU_BUTTON.has_point(p)){
-      backgroundEnabled=!g.menuPlaying
+      const track=records[activeDisc]
+      if(track.failed){backgroundEnabled=true;loadTrack(activeDisc);return}
+      backgroundEnabled=track.loading?!backgroundEnabled:!g.menuPlaying
       menuMusic()
     }
     else if(g.state===g.END&&g.PHOTO_BUTTON.has_point(p))photo()
@@ -3695,13 +3777,16 @@ window.onkeydown=e=>{
   else pause()
 }
 window.onkeyup=e=>{if(e.code==='Space')release('key')}
-function leave(){if(ringing)stopBells('已暂停，请重新测量');drag=null;pause();g.held_by='';resumePointer=null}
+function leave(){requestedDisc=-1;if(ringing)stopBells('已暂停，请重新测量');drag=null;pause();g.held_by='';resumePointer=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
 window.addEventListener('pagehide',leave)
 window.addEventListener('blur',leave)
+let lastScene=-1
 function frame(ms){
   const active=g.state===g.COUNT||g.state===g.PLAY
-  if(ms-lastFrame>=(active?15:32)||!lastFrame){
+  const still=!active&&(g.state===g.PAUSED||club.visible()||extras?.open)
+  if(lastScene!==g.state||(!still&&ms-lastFrame>=(active?14:32))){
+    lastScene=g.state
     if(!active&&g.state!==g.PAUSED)g.idle+=Math.min(.1,(ms-lastFrame)/1000)
     if(g.state===g.SELECT)moveDeck(Math.min(.1,(ms-lastFrame)/1000))
     lastFrame=ms
@@ -3726,10 +3811,7 @@ async function loadGame(){
   }
   for(const event of ['pointerup','touchend','click','keydown'])window.addEventListener(event,unlockAudio)
   await Promise.all(['remix.json','lyrics.json','dawn.json','dawn-lyrics.json','dawn-cheers.json','dawn.mp3','1004.mp3','bell.wav','chime.wav','pop.wav'].map(async file=>{
-    if(typeof trackRoot!=='undefined'&&file.endsWith('.mp3')){
-      if(song)records[file==='1004.mp3'?0:1].audio=trackRoot+file
-      return
-    }
+    if(typeof trackRoot!=='undefined'&&file.endsWith('.mp3'))return
     const raw=atob(packed[file])
     const bytes=new Uint8Array(raw.length)
     for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
@@ -3750,10 +3832,10 @@ async function loadGame(){
       try{buffers[file.split('.')[0]]=await ac.decodeAudioData(await resp.arrayBuffer())}catch{}
     }
   }))
-  if(typeof trackRoot!=='undefined'&&!song)await loadTrack(latest)
   Object.assign(records[0],{chart,lines})
   Object.assign(records[1].chart,{rules:chart.rules,members:chart.members,cheers:records[1].cheers})
   useRecord(latest)
+  if(!records[latest].audio)loadTrack(latest)
   g.run=makeRun(chart,lines,play)
   // Queue the loop immediately. A blocked browser can resume it on the first gesture.
   if(ac)ac.onstatechange=updateMenuState
